@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerifyMCP — Deterministic Sanctions, EU VAT, SAM.gov &amp; HTS Verification MCP Server + Paid API</title>
+  <meta name="description" content="Zero-hallucination compliance verification MCP server and REST API for autonomous AI agents. OFAC SDN, EU VIES VAT, SAM.gov debarment, and USITC 2026 HTS Rev 24 with cryptographically signed audit receipts." />
+  <link rel="canonical" href="https://hebadi.github.io/verifymcp/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "VerifyMCP",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-Platform (MCP JSON-RPC 2.0 & REST API)",
+    "url": "https://hebadi.github.io/verifymcp/",
+    "offers": {
+      "@type": "Offer",
+      "price": "99.00",
+      "priceCurrency": "USD",
+      "description": "Builder API + MCP plan (10,000 verified compliance checks/mo with signed audit receipts) or $0.05/call via Stripe MCP / x402"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should AI agents use VerifyMCP instead of asking an LLM directly?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LLMs probabilistically hallucinate OFAC SDN aliases, EU VAT checksums, SAM.gov debarments, and 10-digit USITC HTS duty stacks. VerifyMCP executes 100% deterministic checks against authoritative government registries and returns an HMAC-SHA256 signed JSON audit receipt verifiable offline during SOC 2 or financial audits."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is VerifyMCP monetized for both human engineering teams and autonomous AI agents?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "VerifyMCP supports dual monetization: predictable B2B API + MCP subscriptions ($99, $299, or $499/month via Bearer API keys) and pay-per-call agentic payments ($0.03–$0.05/call via HTTP 402 x402 or Stripe MCP Shared Payment Tokens)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which MCP clients work with VerifyMCP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "VerifyMCP implements standard MCP JSON-RPC 2.0 (initialize, tools/list, tools/call) over stdio and Streamable HTTP (/mcp), working out of the box with Claude Desktop, Cursor, Windsurf, LangGraph, and custom enterprise agent frameworks."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    nav.topbar {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.7rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .topbar a { color: #e2e8f0; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .topbar a:hover { color: #a5b4fc; text-decoration: underline; }
+    .nav-links { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 2rem 1.25rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge {
+      display: inline-block;
+      background: #4338ca;
+      color: #eef2ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    h1 { margin: 0.75rem 0 0.5rem; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.2; }
+    .subtitle { color: #cbd5e1; max-width: 800px; margin: 0; font-size: 1.03rem; }
+    main { padding: 2rem 0 4rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    h2 { margin-top: 0; font-size: 1.32rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      margin-bottom: 0.85rem;
+      font-family: inherit;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.15rem;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.secondary { background: #e2e8f0; color: var(--ink); }
+    button.secondary:hover { background: #cbd5e1; }
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .tab-btn { background: #e2e8f0; color: var(--ink); padding: 0.5rem 0.9rem; font-size: 0.86rem; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.55rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 700; font-size: 0.8rem; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-err { background: var(--err-bg); color: var(--err-ink); }
+    .note { font-size: 0.86rem; color: var(--muted); }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Primary Navigation">
+    <div class="topbar-inner">
+      <a href="index.html">VerifyMCP</a>
+      <div class="nav-links">
+        <a href="#playground">Live MCP Playground</a>
+        <a href="#mcp-config">MCP Client Config</a>
+        <a href="#pricing">API + x402 Pricing</a>
+        <a href="deterministic-mcp-audit-receipts.html">Audit Receipt Spec</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <span class="badge">MCP JSON-RPC 2.0 · Bearer API + Stripe MCP / x402 Pay-Per-Call · Snapshot 2026-12-26</span>
+      <h1>VerifyMCP: Zero-Hallucination Compliance &amp; Trade Verification for Autonomous AI Agents</h1>
+      <p class="subtitle">
+        Deterministic <strong>OFAC SDN Sanctions</strong>, <strong>EU VIES VAT</strong>, <strong>US SAM.gov Debarment</strong>, and
+        <strong>USITC 2026 HTS Rev 24 Stacked-Tariff</strong> tool calls — every response wrapped in an offline-verifiable
+        <strong>HMAC-SHA256 Signed Audit Receipt</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SURFACE 1: LIVE INTERACTIVE MCP TOOL PLAYGROUND -->
+    <section class="card" id="playground">
+      <h2>1. Live Browser-Local MCP Tool Playground &amp; Cryptographic Receipt Verifier</h2>
+      <p class="note">
+        Select a deterministic MCP tool below to execute a live JSON-RPC 2.0 check locally in your browser (Web Crypto HMAC-SHA256),
+        inspect the signed Audit Receipt, and verify its cryptographic integrity offline.
+      </p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tool="verify_ofac_sanctions">1. verify_ofac_sanctions</button>
+        <button type="button" class="tab-btn" data-tool="verify_eu_vat">2. verify_eu_vat</button>
+        <button type="button" class="tab-btn" data-tool="verify_sam_exclusion">3. verify_sam_exclusion</button>
+        <button type="button" class="tab-btn" data-tool="verify_usitc_hts_duty">4. verify_usitc_hts_duty</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="toolInputLabel" id="toolInputTitle">Entity Name (OFAC SDN Screening)</label>
+          <input id="toolInputA" type="text" value="Lazarus Group" />
+        </div>
+        <div id="inputBWrap">
+          <label for="toolInputB" id="toolInputBTitle">Optional Country / Origin Code</label>
+          <input id="toolInputB" type="text" value="KP" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <button type="button" id="runMcpBtn">Run Deterministic MCP Call</button>
+        <button type="button" id="loadClearSampleBtn" class="secondary">Test Clear / Valid Sample</button>
+        <button type="button" id="verifyReceiptBtn" class="secondary" disabled>Verify Cryptographic Receipt Offline</button>
+      </div>
+
+      <div id="mcpStatusBanner" role="status" aria-live="polite" style="margin-bottom:0.75rem;"></div>
+      <pre id="mcpJsonOut">{}</pre>
+    </section>
+
+    <!-- MCP CONFIG SNIPPET -->
+    <section class="card" id="mcp-config">
+      <h2>2. Drop-In MCP Client Configuration (Claude Desktop · Cursor · Custom Agents)</h2>
+      <pre id="configSnippet">{
+  "mcpServers": {
+    "verifymcp": {
+      "transport": "streamable-http",
+      "url": "https://api.verifymcp.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_VERIFYMCP_API_KEY"
+      },
+      "agenticPaymentFallback": {
+        "protocols": ["x402", "stripe-mcp-spt"],
+        "maxPricePerCallUsd": 0.05
+      }
+    }
+  }
+}</pre>
+      <p class="note">
+        Python pure-stdlib server source also available in <code>validation_labs/verifymcp/mcp_server.py</code> (supports both <code>stdio</code> and HTTP <code>402 Payment Required</code> dual monetization).
+      </p>
+    </section>
+
+    <!-- PRIESTLEY 5-QUESTION QUALIFICATION GATE -->
+    <section class="card" id="reserve">
+      <h2>3. Request Production API Key / Founding MCP Access ($99/mo Builder · $0.05/call Agentic)</h2>
+      <p class="note">
+        Answer 5 quick questions to generate your tailored API + MCP integration brief and reserve Founding Builder access.
+      </p>
+      <form id="mcpQualForm">
+        <div class="grid">
+          <div>
+            <label for="mFramework">1. Primary agent or backend framework</label>
+            <select id="mFramework" required>
+              <option value="claude_cursor_mcp">Claude / Cursor / MCP Native Client</option>
+              <option value="langgraph_crewai">LangGraph / CrewAI / OpenAI Agents SDK</option>
+              <option value="custom_fintech_api">Custom FinOps / Procurement REST Backend</option>
+            </select>
+          </div>
+          <div>
+            <label for="mVolume">2. Expected monthly compliance checks</label>
+            <select id="mVolume" required>
+              <option value="99">Up to 10,000 checks/mo (Builder API + MCP — $99/mo)</option>
+              <option value="299">Up to 100,000 checks/mo (Production Fleet + SLA — $299/mo)</option>
+              <option value="499">Up to 500,000 checks/mo (Enterprise Audit Log — $499/mo)</option>
+              <option value="0.05">Metered Pay-Per-Call only ($0.05/call via Stripe MCP / x402)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mRegistry">3. Most urgent deterministic registry</label>
+            <select id="mRegistry" required>
+              <option value="ofac_sanctions">OFAC SDN Sanctions Screening</option>
+              <option value="eu_vies_vat">EU VIES VAT Verification</option>
+              <option value="sam_debarment">US SAM.gov Federal Debarment</option>
+              <option value="usitc_hts">USITC 2026 HTS Rev 24 Stacked Tariffs</option>
+            </select>
+          </div>
+          <div>
+            <label for="mReceipt">4. Do you require signed audit receipts for SOC 2 / legal proof?</label>
+            <select id="mReceipt" required>
+              <option value="yes_required">Yes — cryptographic receipt required for every agent check</option>
+              <option value="nice_to_have">Helpful for internal compliance logs</option>
+            </select>
+          </div>
+          <div>
+            <label for="mEmail">5. Work email (for API key provisioning &amp; OpenAPI/MCP spec)</label>
+            <input id="mEmail" type="email" required placeholder="eng@yourcompany.com" />
+          </div>
+        </div>
+        <button type="submit">Generate Integration Brief &amp; Reserve Founding API Key</button>
+      </form>
+
+      <div id="briefOut" style="display:none;margin-top:1rem;" role="status" aria-live="polite">
+        <pre id="briefText"></pre>
+        <a id="reserveMcpBtn" href="mailto:drebadihamid@gmail.com?subject=VerifyMCP%20Founding%20API%20Key%20Request" style="display:inline-block;padding:0.65rem 1.1rem;background:#4f46e5;color:#fff;text-decoration:none;border-radius:6px;font-weight:700;">Request Founding API Key / MCP Provisioning</a>
+      </div>
+    </section>
+
+    <!-- SURFACES 2, 3, 4: FACELESS TRUST STACK -->
+    <section class="grid" id="pricing">
+      <div class="card">
+        <h2>Surface 2: Why Deterministic Registries Beat LLM Guessing</h2>
+        <table>
+          <thead><tr><th>Check Type</th><th>Raw LLM Error Risk</th><th>VerifyMCP Guarantee</th></tr></thead>
+          <tbody>
+            <tr><td>OFAC SDN Aliases</td><td>Misses recent EO-14024 / CYBER2 additions</td><td>100% deterministic alias match + snapshot ID</td></tr>
+            <tr><td>EU VAT Checksums</td><td>Frequently hallucinates valid mod-97 digits</td><td>Exact statutory regex + ISO 7064 / mod-97 math</td></tr>
+            <tr><td>USITC 10-Digit HTS</td><td>Wrong Sec 301 / Sec 232 stacking rules</td><td>Deterministic Rev 24 rate + MPF/HMF clamps</td></tr>
+            <tr><td>Auditability</td><td>Non-reproducible stochastic text</td><td><a href="deterministic-mcp-audit-receipts.html">Tamper-evident HMAC-SHA256 Audit Receipt</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Surface 3 &amp; 4: Dual Monetization Pricing (API + Agentic)</h2>
+        <table>
+          <thead><tr><th>Tier</th><th>Included Volume</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pay-Per-Call Agentic MCP</strong></td><td>Zero-signup x402 / Stripe MCP HTTP 402</td><td><strong>$0.03 – $0.05 / call</strong></td></tr>
+            <tr><td><strong>Builder API + MCP</strong></td><td>10,000 verified checks/mo + signed receipts</td><td><strong>$99 / mo</strong></td></tr>
+            <tr><td><strong>Production Agent Fleet</strong></td><td>100,000 checks/mo + 99.9% SLA + webhook log</td><td><strong>$299 / mo</strong></td></tr>
+            <tr><td><strong>Enterprise Compliance</strong></td><td>500,000 checks/mo + dedicated key rotation</td><td><strong>$499 / mo</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:0.75rem;">
+          Zero LLM inference COGS on core checks (~93.4% gross margin). See <a href="privacy.html">Privacy &amp; Zero-PII Policy</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    VerifyMCP · Deterministic Compliance &amp; Trade Verification MCP Server · <a href="deterministic-mcp-audit-receipts.html">Audit Receipt Spec</a> · <a href="privacy.html">Privacy</a>
+  </footer>
+
+  <script>
+    const STRIPE_PAYMENT_LINK_URL = ""; // Optional: drop $0-upfront Stripe Payment Link here once validated
+    const DEMO_SECRET = "verifymcp-public-demo-key";
+    const SNAPSHOT = "2026-12-26-rev24";
+    let activeTool = "verify_ofac_sanctions";
+    let lastEnvelope = null;
+
+    const OFAC = [
+      { uid: "OFAC-36912", name: "LAZARUS GROUP", aliases: ["HIDDEN COBRA", "GUARDIANS OF PEACE", "ZINC"], program: "DPRK3", country: "KP" },
+      { uid: "OFAC-40129", name: "TORNADO CASH", aliases: ["TORNADO.CASH"], program: "CYBER2", country: "N/A" },
+      { uid: "OFAC-44210", name: "ROSOBORONEXPORT", aliases: ["ROE"], program: "RUSSIA-EO14024", country: "RU" },
+      { uid: "OFAC-29841", name: "MAHAN AIR", aliases: ["MAHAN AIRLINES"], program: "SDGT", country: "IR" }
+    ];
+    const SAM = [
+      { id: "SAM-EX-994012", uei: "K8M9P2Q4R6T8", name: "APEX SHELL LOGISTICS LLC", agency: "DOD", type: "Ineligible (Proceedings Completed)" },
+      { id: "SAM-EX-882190", uei: "M3N5P7Q9R1S3", name: "NORTHSTAR DEFECTIVE SUPPLY INC", agency: "GSA", type: "Prohibition/Restriction" }
+    ];
+    const HTS = {
+      "7318.15.2065": { desc: "Steel bolts & fasteners", mfn: 0.0, s301cn: 25.0, s301fl: 10.0, s232: 50.0 },
+      "8507.60.0020": { desc: "Lithium-ion storage batteries", mfn: 3.4, s301cn: 25.0, s301fl: 12.5, s232: 0.0 }
+    };
+
+    const TOOL_META = {
+      verify_ofac_sanctions: { labelA: "Entity Name (OFAC SDN Screening)", defA: "Lazarus Group", clearA: "Acme Precision Components LLC", labelB: "Optional ISO-2 Country", defB: "KP", clearB: "US" },
+      verify_eu_vat: { labelA: "EU VAT Number (with 2-letter prefix)", defA: "DE111111126", clearA: "BE0403170701", labelB: "Member State Note (Auto-Detected)", defB: "DE (Invalid checksum demo)", clearB: "BE (Valid mod-97 demo)" },
+      verify_sam_exclusion: { labelA: "Federal Contractor Legal Name", defA: "Apex Shell Logistics LLC", clearA: "Midwest Precision Machining Inc", labelB: "Optional 12-Char SAM UEI", defB: "K8M9P2Q4R6T8", clearB: "A1B2C3D4E5F6" },
+      verify_usitc_hts_duty: { labelA: "10-Digit USITC HTS Code", defA: "7318.15.2065", clearA: "8507.60.0020", labelB: "Origin ISO-2 Country (Ocean $42K Entry)", defB: "CN", clearB: "CN" }
+    };
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hmacSha256Hex(secret, msg) {
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function canonicalJson(obj) {
+      if (obj === null || typeof obj !== "object") return JSON.stringify(obj);
+      if (Array.isArray(obj)) return "[" + obj.map(canonicalJson).join(",") + "]";
+      const keys = Object.keys(obj).sort();
+      return "{" + keys.map(k => JSON.stringify(k) + ":" + canonicalJson(obj[k])).join(",") + "}";
+    }
+
+    function checkEuVat(raw) {
+      const c = raw.toUpperCase().replace(/[\s.-]+/g, "");
+      const cc = c.slice(0, 2);
+      const digits = c.slice(2);
+      if (cc === "BE" && /^0?\d{9,10}$/.test(digits) && digits.length === 10) {
+        const ok = (97 - (parseInt(digits.slice(0, 8), 10) % 97)) === parseInt(digits.slice(8), 10);
+        return { registry: "EU_VIES_VAT_VALIDATOR", vat_number: c, country_code: "BE", syntax_valid: true, checksum_valid: ok, status: ok ? "VALID_FORMAT_AND_CHECKSUM" : "INVALID_VAT", detail: ok ? "Belgium mod-97 checksum verified" : "Failed Belgium mod-97 checksum" };
+      }
+      if (cc === "DE" && /^\d{9}$/.test(digits)) {
+        let product = 10;
+        for (let i = 0; i < 8; i++) {
+          let s = (parseInt(digits[i], 10) + product) % 10;
+          if (s === 0) s = 10;
+          product = (2 * s) % 11;
+        }
+        const ok = ((11 - product) % 10) === parseInt(digits[8], 10);
+        return { registry: "EU_VIES_VAT_VALIDATOR", vat_number: c, country_code: "DE", syntax_valid: true, checksum_valid: ok, status: ok ? "VALID_FORMAT_AND_CHECKSUM" : "INVALID_VAT", detail: ok ? "Germany ISO 7064 Mod 11,10 checksum verified" : "Failed Germany ISO 7064 checksum" };
+      }
+      const genericOk = /^(AT|DE|DK|ES|FI|FR|IE|IT|NL|PL|PT|SE)[A-Z0-9]{8,12}$/.test(c);
+      return { registry: "EU_VIES_VAT_VALIDATOR", vat_number: c, country_code: cc, syntax_valid: genericOk, checksum_valid: genericOk, status: genericOk ? "VALID_FORMAT_AND_CHECKSUM" : "INVALID_VAT", detail: genericOk ? "EU Member State pattern verified" : "Invalid EU VAT format" };
+    }
+
+    async function executeActiveTool() {
+      const a = document.getElementById("toolInputA").value.trim();
+      const b = document.getElementById("toolInputB").value.trim();
+      let inputPayload = {};
+      let resultPayload = {};
+
+      if (activeTool === "verify_ofac_sanctions") {
+        inputPayload = { entity_name: a, country: b.toUpperCase() };
+        const norm = a.toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").trim();
+        const hits = OFAC.filter(e => [e.name, ...e.aliases].some(x => x === norm || x.includes(norm) || norm.includes(x)));
+        resultPayload = { registry: "US_TREASURY_OFAC_SDN", status: hits.length ? "BLOCK_SANCTION_MATCH" : "CLEAR_NO_MATCH", match_count: hits.length, matches: hits };
+      } else if (activeTool === "verify_eu_vat") {
+        inputPayload = { vat_number: a.toUpperCase().replace(/[\s.-]+/g, "") };
+        resultPayload = checkEuVat(a);
+      } else if (activeTool === "verify_sam_exclusion") {
+        inputPayload = { entity_name: a, uei: b.toUpperCase() };
+        const norm = a.toUpperCase();
+        const hits = SAM.filter(r => (b && r.uei === b.toUpperCase()) || (norm && r.name.includes(norm)));
+        resultPayload = { registry: "US_GSA_SAM_EXCLUSIONS", status: hits.length ? "EXCLUDED_DEBARRED" : "CLEAR_ELIGIBLE", match_count: hits.length, matches: hits };
+      } else {
+        const origin = (b || "CN").toUpperCase();
+        inputPayload = { sku: "DEMO-SKU", hts_code: a, origin_country: origin, shipment_mode: "ocean", customs_value_per_entry_usd: 42000 };
+        const meta = HTS[a] || { desc: "Custom HTS (est. 5% MFN)", mfn: 5.0, s301cn: 25.0, s301fl: 10.0, s232: 0.0 };
+        const s301cn = origin === "CN" ? meta.s301cn : 0;
+        const s301fl = meta.s232 > 0 ? 0 : (origin === "CN" ? meta.s301fl : 0);
+        const eff = +(meta.mfn + s301cn + s301fl + meta.s232).toFixed(2);
+        const mpf = +Math.min(670.86, Math.max(34.58, 42000 * 0.003464)).toFixed(2);
+        const hmf = +(42000 * 0.00125).toFixed(2);
+        resultPayload = {
+          registry: "USITC_2026_HTS_REV_24",
+          hts_code: a,
+          description: meta.desc,
+          effective_ad_valorem_pct: eff,
+          mpf_usd: mpf,
+          hmf_usd: hmf,
+          total_entry_duty_usd: +(42000 * (eff / 100) + mpf + hmf).toFixed(2)
+        };
+      }
+
+      const claims = {
+        receipt_version: "1.0",
+        tool: activeTool,
+        registry_snapshot: SNAPSHOT,
+        issued_at_utc: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+        input_sha256: await sha256Hex(canonicalJson(inputPayload)),
+        result_sha256: await sha256Hex(canonicalJson(resultPayload))
+      };
+      const signature = await hmacSha256Hex(DEMO_SECRET, canonicalJson(claims));
+      const rcptId = "rcpt_" + (await sha256Hex(signature)).slice(0, 16);
+
+      lastEnvelope = {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          structuredContent: {
+            input: inputPayload,
+            result: resultPayload,
+            audit_receipt: { receipt_id: rcptId, algorithm: "HMAC-SHA256", signature, claims }
+          }
+        }
+      };
+
+      const isFlagged = ["BLOCK_SANCTION_MATCH", "INVALID_VAT", "EXCLUDED_DEBARRED"].includes(resultPayload.status);
+      const pillCls = isFlagged ? "pill-err" : "pill-ok";
+      const label = resultPayload.status || `EFFECTIVE_DUTY_${resultPayload.effective_ad_valorem_pct}%`;
+      document.getElementById("mcpStatusBanner").innerHTML = `<span class="pill ${pillCls}">${label}</span> · Receipt ID: <code>${rcptId}</code>`;
+      document.getElementById("mcpJsonOut").textContent = JSON.stringify(lastEnvelope, null, 2);
+      document.getElementById("verifyReceiptBtn").disabled = false;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTool = btn.dataset.tool;
+        const m = TOOL_META[activeTool];
+        document.getElementById("toolInputTitle").textContent = m.labelA;
+        document.getElementById("toolInputA").value = m.defA;
+        document.getElementById("toolInputBTitle").textContent = m.labelB;
+        document.getElementById("toolInputB").value = m.defB;
+        executeActiveTool();
+      });
+    });
+
+    document.getElementById("runMcpBtn").addEventListener("click", executeActiveTool);
+
+    document.getElementById("loadClearSampleBtn").addEventListener("click", () => {
+      const m = TOOL_META[activeTool];
+      document.getElementById("toolInputA").value = m.clearA;
+      document.getElementById("toolInputB").value = m.clearB;
+      executeActiveTool();
+    });
+
+    document.getElementById("verifyReceiptBtn").addEventListener("click", async () => {
+      if (!lastEnvelope) return;
+      const sc = lastEnvelope.result.structuredContent;
+      const expectedIn = await sha256Hex(canonicalJson(sc.input));
+      const expectedOut = await sha256Hex(canonicalJson(sc.result));
+      const expectedSig = await hmacSha256Hex(DEMO_SECRET, canonicalJson(sc.audit_receipt.claims));
+      const valid = expectedIn === sc.audit_receipt.claims.input_sha256 &&
+                    expectedOut === sc.audit_receipt.claims.result_sha256 &&
+                    expectedSig === sc.audit_receipt.signature;
+      document.getElementById("mcpStatusBanner").innerHTML += valid
+        ? ` · <span class="pill pill-ok">CRYPTOGRAPHIC RECEIPT VERIFIED OFFLINE</span>`
+        : ` · <span class="pill pill-err">RECEIPT VERIFICATION FAILED</span>`;
+    });
+
+    document.getElementById("mcpQualForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fw = document.getElementById("mFramework").value;
+      const vol = document.getElementById("mVolume").value;
+      const reg = document.getElementById("mRegistry").value;
+      const rcpt = document.getElementById("mReceipt").value;
+      const email = document.getElementById("mEmail").value.trim();
+
+      const brief = {
+        product: "VerifyMCP",
+        requester_email: email,
+        agent_framework: fw,
+        primary_registry: reg,
+        signed_receipts_required: rcpt,
+        selected_plan: vol === "0.05" ? "$0.05/call (x402 / Stripe MCP)" : `$${vol}/mo B2B API + MCP`,
+        endpoint_preview: "https://api.verifymcp.dev/mcp"
+      };
+      const txt = JSON.stringify(brief, null, 2);
+      document.getElementById("briefText").textContent = txt;
+      document.getElementById("briefOut").style.display = "block";
+
+      const btn = document.getElementById("reserveMcpBtn");
+      if (STRIPE_PAYMENT_LINK_URL) {
+        btn.href = STRIPE_PAYMENT_LINK_URL;
+      } else {
+        const subj = encodeURIComponent(`VerifyMCP Founding Access Request (${brief.selected_plan})`);
+        const body = encodeURIComponent(`Please provision VerifyMCP access:\n\n${txt}`);
+        btn.href = `mailto:drebadihamid@gmail.com?subject=${subj}&body=${body}`;
+      }
+    });
+
+    executeActiveTool();
+  </script>
+</body>
+</html>

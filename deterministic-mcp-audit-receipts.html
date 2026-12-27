@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deterministic MCP Audit Receipts Specification (SOC 2 &amp; x402) — VerifyMCP</title>
+  <meta name="description" content="Technical specification for HMAC-SHA256 signed Model Context Protocol (MCP) compliance receipts covering OFAC SDN, EU VIES VAT, SAM.gov debarment, and USITC HTS lookups." />
+  <link rel="canonical" href="https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.6; }
+    nav { background: #020617; padding: 0.7rem 1.25rem; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.25rem; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; margin-right: 1.1rem; font-size: 0.9rem; }
+    main { padding: 2rem 0 4rem; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.5rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.84rem; }
+    .cta { display: inline-block; background: #4f46e5; color: #fff; padding: 0.7rem 1.15rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <nav><div class="wrap"><a href="index.html">← Back to VerifyMCP Playground</a><a href="privacy.html">Privacy</a></div></nav>
+  <main class="wrap">
+    <div class="card">
+      <h1>Deterministic MCP Cryptographic Audit Receipt Specification (v1.0)</h1>
+      <p>When an autonomous AI agent clears a vendor for payment, validates an EU VAT ID, checks SAM.gov debarment, or computes landed import tariffs, auditors require <strong>non-repudiable proof</strong> of what exact input and registry snapshot produced the decision.</p>
+      <h2>Receipt Schema</h2>
+      <pre>{
+  "receipt_id": "rcpt_8f3a2c91b40d7e12",
+  "algorithm": "HMAC-SHA256",
+  "signature": "&lt;hex-encoded hmac-sha256 over canonical claims JSON&gt;",
+  "claims": {
+    "receipt_version": "1.0",
+    "tool": "verify_ofac_sanctions",
+    "registry_snapshot": "2026-12-26-rev24",
+    "issued_at_utc": "2026-12-26T23:55:00Z",
+    "input_sha256": "&lt;sha256 of canonical input payload&gt;",
+    "result_sha256": "&lt;sha256 of canonical result payload&gt;"
+  }
+}</pre>
+      <h2>Dual Monetization Handshake (HTTP 402 + Bearer Subscriptions)</h2>
+      <ul>
+        <li><strong>B2B API Subscriptions ($99–$499/mo):</strong> Send <code>Authorization: Bearer &lt;key&gt;</code> for predictable monthly quota and dedicated receipt signing keys.</li>
+        <li><strong>Agentic Pay-Per-Call ($0.03–$0.05/call):</strong> Unauthenticated callers receive a standard HTTP <code>402 Payment Required</code> challenge advertising <code>x402</code> and <code>stripe-mcp-spt</code> payment headers.</li>
+      </ul>
+      <p><a class="cta" href="index.html">Test Live Signed Receipts in Playground →</a></p>
+    </div>
+  </main>
+</body>
+</html>
