@@ -30,8 +30,10 @@ jobs:
       - name: Run smoke verification tests
         run: |
           python -m verifymcp --version
+          python -m verifymcp jwks | grep -q '"Ed25519"'
           python -m verifymcp check-ofac "Lazarus Group" | grep -q "BLOCK_SANCTION_MATCH"
-          python -m verifymcp check-vat BE0403170701 | grep -q "VALID_FORMAT_AND_CHECKSUM"
+          python -m verifymcp check-vat BE0403170701 --offline | grep -q "VALID_FORMAT_AND_CHECKSUM"
+          python -m verifymcp check-lei HWUPKR0MPOU8FGXBT394 --offline | grep -q "Apple Inc."
 
       - name: Build sdist and wheel
         run: python -m build

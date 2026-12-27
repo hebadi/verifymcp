@@ -186,12 +186,13 @@
 
   <header>
     <div class="wrap">
-      <span class="badge">MCP JSON-RPC 2.0 · Bearer API + Stripe MCP / x402 Pay-Per-Call · Snapshot 2026-12-26</span>
+      <span class="badge">v1.1 · Ed25519 Signed Receipts + JWKS · Live EU VIES &amp; GLEIF LEI · MCP JSON-RPC 2.0</span>
       <h1>VerifyMCP: Zero-Hallucination Compliance &amp; Trade Verification for Autonomous AI Agents</h1>
       <p class="subtitle">
-        Deterministic <strong>OFAC SDN Sanctions</strong>, <strong>EU VIES VAT</strong>, <strong>US SAM.gov Debarment</strong>, and
-        <strong>USITC 2026 HTS Rev 24 Stacked-Tariff</strong> tool calls — every response wrapped in an offline-verifiable
-        <strong>HMAC-SHA256 Signed Audit Receipt</strong>.
+        Deterministic <strong>OFAC SDN Sanctions</strong>, <strong>Live EU VIES VAT (<code>checkId</code> / <code>verifiedAt</code>)</strong>,
+        <strong>GLEIF LEI (ISO 17442)</strong>, <strong>US SAM.gov Debarment</strong>, and
+        <strong>USITC 2026 HTS Rev 24 Stacked-Tariff</strong> tool calls — wrapped in third-party verifiable
+        <strong>Ed25519 Audit Receipts (v1.1)</strong> via <a href="https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json" style="color:#a5b4fc;"><code>/.well-known/jwks.json</code></a>.
       </p>
     </div>
   </header>
@@ -201,8 +202,9 @@
     <section class="card" id="playground">
       <h2>1. Live Browser-Local MCP Tool Playground &amp; Cryptographic Receipt Verifier</h2>
       <p class="note">
-        Select a deterministic MCP tool below to execute a live JSON-RPC 2.0 check locally in your browser (Web Crypto HMAC-SHA256),
-        inspect the signed Audit Receipt, and verify its cryptographic integrity offline.
+        Test deterministic MCP tool schemas locally in your browser below, or call the live Streamable HTTP server at
+        <code>https://verifymcp-82337603743.us-east1.run.app/mcp</code> for live <strong>Ed25519 v1.1</strong> receipts,
+        live EU VIES consultation checks, and live GLEIF LEI lookups (5 tools total).
       </p>
       <div class="tabs" role="tablist">
         <button type="button" class="tab-btn active" data-tool="verify_ofac_sanctions">1. verify_ofac_sanctions</button>

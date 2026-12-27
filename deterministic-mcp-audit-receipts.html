@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deterministic MCP Audit Receipts Specification (SOC 2 &amp; x402) — VerifyMCP</title>
-  <meta name="description" content="Technical specification for HMAC-SHA256 signed Model Context Protocol (MCP) compliance receipts covering OFAC SDN, EU VIES VAT, SAM.gov debarment, and USITC HTS lookups." />
+  <title>Deterministic MCP Audit Receipts v1.1 (Ed25519 + JWKS + SOC 2) — VerifyMCP</title>
+  <meta name="description" content="Technical specification for Ed25519 asymmetric signed Model Context Protocol (MCP) compliance receipts (v1.1) with RFC 8037 JWKS verification covering OFAC SDN, live EU VIES VAT, GLEIF LEI, SAM.gov debarment, and USITC HTS lookups." />
   <link rel="canonical" href="https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html" />
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.6; }
     nav { background: #020617; padding: 0.7rem 1.25rem; }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.25rem; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
     nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; margin-right: 1.1rem; font-size: 0.9rem; }
     main { padding: 2rem 0 4rem; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.5rem; }
@@ -18,31 +18,49 @@
   </style>
 </head>
 <body>
-  <nav><div class="wrap"><a href="index.html">← Back to VerifyMCP Playground</a><a href="privacy.html">Privacy</a></div></nav>
+  <nav><div class="wrap"><a href="index.html">← Back to VerifyMCP Playground</a><a href="https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json">Live Ed25519 JWKS</a><a href="privacy.html">Privacy</a></div></nav>
   <main class="wrap">
     <div class="card">
-      <h1>Deterministic MCP Cryptographic Audit Receipt Specification (v1.0)</h1>
-      <p>When an autonomous AI agent clears a vendor for payment, validates an EU VAT ID, checks SAM.gov debarment, or computes landed import tariffs, auditors require <strong>non-repudiable proof</strong> of what exact input and registry snapshot produced the decision.</p>
-      <h2>Receipt Schema</h2>
+      <h1>Deterministic MCP Cryptographic Audit Receipt Specification (v1.1 — Ed25519)</h1>
+      <p>When an autonomous AI agent clears a vendor for payment, validates an EU VAT ID via live VIES, verifies a GLEIF LEI, checks SAM.gov debarment, or computes landed import tariffs, external auditors require <strong>third-party non-repudiable proof</strong> of what exact input, registry list version, match threshold, and timestamp produced the decision.</p>
+      <h2>Why v1.1 Upgraded from HMAC-SHA256 to Asymmetric Ed25519 + JWKS</h2>
+      <p>Symmetric HMAC requires sharing a secret key with the verifier (allowing the verifier to forge receipts). <strong>Audit Receipt v1.1</strong> signs canonical JSON claims using <strong>RFC 8032 Ed25519</strong> and publishes the public key at <code><a href="https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json">/.well-known/jwks.json</a></code> (RFC 8037 OKP JWK), so any SOC 2 auditor, counterparty, or offline CLI can verify signatures with zero shared secrets.</p>
+      <h2>Receipt v1.1 Schema</h2>
       <pre>{
   "receipt_id": "rcpt_8f3a2c91b40d7e12",
-  "algorithm": "HMAC-SHA256",
-  "signature": "&lt;hex-encoded hmac-sha256 over canonical claims JSON&gt;",
+  "receipt_version": "1.1",
+  "algorithm": "Ed25519",
+  "key_id": "verifymcp-ed25519-2026-12",
+  "jwks_url": "https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json",
+  "public_key_b64url": "&lt;32-byte base64url Ed25519 public key&gt;",
+  "signature": "&lt;64-byte base64url RFC 8032 Ed25519 signature over canonical claims JSON&gt;",
   "claims": {
-    "receipt_version": "1.0",
-    "tool": "verify_ofac_sanctions",
-    "registry_snapshot": "2026-12-26-rev24",
-    "issued_at_utc": "2026-12-26T23:55:00Z",
+    "receipt_version": "1.1",
+    "tool": "verify_eu_vat",
+    "registry": "EU_VIES_VAT_VALIDATOR",
+    "list_version": "EU-VIES-REST-v1",
+    "as_of_utc": "2026-12-27T10:15:00Z",
+    "match_threshold": 1.0,
+    "verification_mode": "live_vies_api",
+    "issued_at_utc": "2026-12-27T10:15:00Z",
     "input_sha256": "&lt;sha256 of canonical input payload&gt;",
     "result_sha256": "&lt;sha256 of canonical result payload&gt;"
   }
 }</pre>
+      <h2>Registry Coverage &amp; Live Modes (5 Deterministic Tools)</h2>
+      <ul>
+        <li><code>verify_eu_vat</code> — Member State syntax + statutory checksums + <strong>live EU VIES REST lookup</strong> returning official <code>vies_check_id</code> (consultation identifier) and <code>vies_verified_at_utc</code>, with explicit offline fallback mode.</li>
+        <li><code>verify_gleif_lei</code> — ISO 17442 Mod-97-10 checksum + <strong>live official GLEIF API</strong> entity status, legal name, jurisdiction, and renewal dates.</li>
+        <li><code>verify_ofac_sanctions</code> — US Treasury OFAC SDN normalized alias screening with explicit <code>list_version</code>, <code>as_of_utc</code>, and configurable <code>match_threshold</code>.</li>
+        <li><code>verify_sam_exclusion</code> — US GSA SAM.gov contractor UEI &amp; name debarment check with provenance metadata.</li>
+        <li><code>verify_usitc_hts_duty</code> — USITC 2026 HTS Rev 24 stacked duty calculator (MFN + Sec 301 + Sec 232 + clamped MPF + Ocean HMF).</li>
+      </ul>
       <h2>Dual Monetization Handshake (HTTP 402 + Bearer Subscriptions)</h2>
       <ul>
-        <li><strong>B2B API Subscriptions ($99–$499/mo):</strong> Send <code>Authorization: Bearer &lt;key&gt;</code> for predictable monthly quota and dedicated receipt signing keys.</li>
-        <li><strong>Agentic Pay-Per-Call ($0.03–$0.05/call):</strong> Unauthenticated callers receive a standard HTTP <code>402 Payment Required</code> challenge advertising <code>x402</code> and <code>stripe-mcp-spt</code> payment headers.</li>
+        <li><strong>B2B API Subscriptions ($99–$499/mo):</strong> Send <code>Authorization: Bearer &lt;key&gt;</code> for predictable monthly quota and dedicated tenant key rotation.</li>
+        <li><strong>Agentic Pay-Per-Call ($0.03–$0.05/call):</strong> Unauthenticated callers on metered endpoints receive HTTP <code>402 Payment Required</code> advertising <code>x402</code> and <code>stripe-mcp-spt</code> payment headers.</li>
       </ul>
-      <p><a class="cta" href="index.html">Test Live Signed Receipts in Playground →</a></p>
+      <p><a class="cta" href="index.html">Test VerifyMCP Playground →</a></p>
     </div>
   </main>
 </body>

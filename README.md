@@ -1,17 +1,19 @@
-# VerifyMCP — Deterministic Compliance & Trade Verification MCP Server + Paid API
+# VerifyMCP v1.1 — Deterministic Compliance & Trade Verification MCP Server + Paid API
 
-> **Live Browser Playground & Offline Receipt Verifier:** https://hebadi.github.io/verifymcp/
+> **Live Browser Playground:** https://hebadi.github.io/verifymcp/
 > **Live Streamable HTTP MCP Endpoint:** https://verifymcp-82337603743.us-east1.run.app/mcp
-> **Audit Receipt v1.0 & HTTP 402 Spec:** https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html
+> **Live Ed25519 Public JWKS:** https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json
+> **Audit Receipt v1.1 (Ed25519) Spec:** https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html
 
-**VerifyMCP** gives autonomous AI agents (Claude Desktop, Cursor, Windsurf, LangGraph, OpenAI Agents SDK) and B2B FinOps pipelines **zero-hallucination, deterministic regulatory lookups** wrapped in offline-verifiable **HMAC-SHA256 Signed Audit Receipts** — written in **100% pure Python stdlib** (zero external runtime dependencies).
+**VerifyMCP** gives autonomous AI agents (Claude Desktop, Cursor, Windsurf, LangGraph, OpenAI Agents SDK) and B2B FinOps pipelines **zero-hallucination, deterministic regulatory lookups** wrapped in **third-party verifiable Ed25519 Audit Receipts (v1.1)** with public JWKS verification (`/.well-known/jwks.json`) and explicit provenance (`as_of_utc`, `list_version`, `match_threshold`, `verification_mode`) — written in **100% pure Python stdlib** (zero external runtime dependencies).
 
 ## Deterministic MCP Tools (`JSON-RPC 2.0`)
 
 | Tool | Authoritative Registry | Deterministic Guarantee |
 |---|---|---|
-| `verify_ofac_sanctions` | US Treasury OFAC SDN | Exact + normalized alias screening (`BLOCK_SANCTION_MATCH` / `CLEAR_NO_MATCH`) |
-| `verify_eu_vat` | EU VIES VAT Rules | Member State regex + statutory checksums (DE ISO 7064, BE/FR mod-97, IT Luhn) |
+| `verify_ofac_sanctions` | US Treasury OFAC SDN | Normalized alias screening (`BLOCK_SANCTION_MATCH` / `CLEAR_NO_MATCH`) + explicit `match_threshold` & `list_version` |
+| `verify_eu_vat` | EU VIES VAT API + Rules | Member State regex + statutory checksums (DE ISO 7064, BE/FR mod-97, IT Luhn) + **live EU VIES `vies_check_id` & `vies_verified_at_utc`** (clean offline fallback) |
+| `verify_gleif_lei` | Global LEI Foundation (GLEIF) | **ISO 17442 Mod-97-10 checksum** + **live official GLEIF API** (`legal_name`, `entity_status`, `registration_status`, `managing_lou`) |
 | `verify_sam_exclusion` | US GSA SAM.gov Exclusions | UEI & entity federal debarment screening (`EXCLUDED_DEBARRED` / `CLEAR_ELIGIBLE`) |
 | `verify_usitc_hts_duty` | USITC 2026 HTS Revision 24 | Stacked MFN + Sec 301 CN + Sec 301 FL (Sec 232 exempt) + Sec 232 + clamped MPF + Ocean HMF |
 
@@ -37,36 +39,32 @@
 }
 ```
 
+Verify any receipt offline using the published RFC 8037 Ed25519 JWKS:
+```bash
+curl -s https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json
+```
+
 ### Option 2: Local Python CLI / Stdio MCP Server (`pip` / `uvx`)
 
 ```bash
-# Install directly from GitHub (or `pip install verifymcp` once published on PyPI)
+# Install directly from GitHub
 pip install git+https://github.com/hebadi/verifymcp.git
 
 # Run as local MCP stdio server (Claude Desktop / Cursor / Windsurf)
 verifymcp --stdio
 
-# Or run standalone deterministic CLI checks with HMAC-SHA256 audit receipts
+# Inspect RFC 8037 Ed25519 public key (JWKS)
+verifymcp jwks
+
+# Run standalone deterministic CLI checks with Ed25519 Audit Receipts v1.1
 verifymcp check-ofac "Lazarus Group"
 verifymcp check-vat BE0403170701
+verifymcp check-lei HWUPKR0MPOU8FGXBT394
 verifymcp check-sam --name "Apex Shell Logistics LLC"
 verifymcp check-hts 8507.60.0020 --origin CN --value 45000 --entries 12 --mode ocean
 ```
 
-Claude Desktop / Cursor local `stdio` config:
-
-```json
-{
-  "mcpServers": {
-    "verifymcp": {
-      "command": "verifymcp",
-      "args": ["--stdio"]
-    }
-  }
-}
-```
-
-### Option 3: Docker (Local / Glama / Smithery)
+### Option 3: Docker (Local / Glama / Cloud Run)
 
 ```bash
 docker build -t verifymcp .
@@ -76,9 +74,9 @@ docker run -i verifymcp
 ## Pricing (Dual Monetization)
 - **Free Sandbox / Local Open-Core:** Free local deterministic engine + browser playground
 - **Pay-Per-Call Agentic MCP:** `$0.03 – $0.05 / call` via HTTP `402 Payment Required` (`x402` / Stripe MCP SPT)
-- **Builder API + MCP:** `$99 / mo` (10,000 verified checks/mo + signed receipts)
+- **Builder API + MCP:** `$99 / mo` (10,000 verified checks/mo + Ed25519 signed receipts) — [Subscribe via Stripe](https://buy.stripe.com/4gMaEX6NK41Zb8563R1eEo02)
 - **Production Agent Fleet:** `$299 / mo` (100,000 checks/mo + SLA)
-- **Enterprise Compliance:** `$499 / mo` (500,000 checks/mo)
+- **Enterprise Compliance:** `$499 / mo` (500,000 checks/mo + dedicated key rotation)
 
 Contact / Founding API Key Provisioning: `drebadihamid@gmail.com`
 
