@@ -185,6 +185,33 @@ def sign_audit_receipt(
     return {"receipt_id": receipt_id, "algorithm": "HMAC-SHA256", "signature": sig, "claims": claims}
 
 
+def verify_audit_receipt(
+    response_payload: dict[str, Any],
+    signing_secret: str = DEFAULT_SIGNING_SECRET,
+) -> bool:
+    """Offline-verify a VerifyMCP tool response's HMAC-SHA256 audit receipt."""
+    receipt = response_payload.get("audit_receipt")
+    if not isinstance(receipt, dict):
+        return False
+    claims = receipt.get("claims")
+    signature = receipt.get("signature")
+    if not isinstance(claims, dict) or not isinstance(signature, str):
+        return False
+    expected_sig = hmac.new(
+        signing_secret.encode("utf-8"),
+        _canonical_json(claims),
+        hashlib.sha256,
+    ).hexdigest()
+    if not hmac.compare_digest(expected_sig, signature):
+        return False
+    if "result" in response_payload:
+        result_hash = hashlib.sha256(_canonical_json(response_payload["result"])).hexdigest()
+        if not hmac.compare_digest(result_hash, str(claims.get("result_sha256", ""))):
+            return False
+    return True
+
+
+
 def verify_ofac_sanctions(entity_name: str, country: str = "") -> dict[str, Any]:
     clean_query = _normalize_text(entity_name)
     if not clean_query:

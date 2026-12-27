@@ -1,0 +1,18 @@
+# Smithery.ai MCP Server Configuration — https://smithery.ai/docs/build/project-config/smithery-yaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      signingSecret:
+        type: string
+        description: "Optional HMAC-SHA256 signing secret for VerifyMCP audit receipts (defaults to public demo key if omitted)."
+  commandFunction: |-
+    (config) => ({
+      command: 'python3',
+      args: ['main.py', '--stdio'],
+      env: config && config.signingSecret ? { VERIFYMCP_SIGNING_SECRET: config.signingSecret } : {}
+    })
+build:
+  dockerfile: Dockerfile
+  dockerBuildPath: .

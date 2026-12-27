@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verifymcp"
+version = "1.0.0"
+description = "Deterministic OFAC sanctions, EU VAT checksum, SAM.gov debarment, and USITC HTS duty verification MCP server & CLI with HMAC-SHA256 signed audit receipts."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "VerifyMCP Maintainers", email = "drebadihamid@gmail.com" }
+]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "compliance",
+  "ofac",
+  "eu-vat",
+  "sam-gov",
+  "usitc",
+  "hts",
+  "tariffs",
+  "audit-receipt",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Security :: Cryptography",
+]
+dependencies = []
+
+[project.scripts]
+verifymcp = "verifymcp.cli:main"
+
+[project.urls]
+Homepage = "https://hebadi.github.io/verifymcp/"
+Documentation = "https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html"
+Repository = "https://github.com/hebadi/verifymcp"
+Issues = "https://github.com/hebadi/verifymcp/issues"
+
+[tool.setuptools.packages.find]
+include = ["verifymcp*"]
