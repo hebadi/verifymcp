@@ -1,0 +1,14 @@
+.git/
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+.nojekyll
+Dockerfile
+glama.json
+*.html
+robots.txt
+sitemap.xml
+google*.html
+README.md

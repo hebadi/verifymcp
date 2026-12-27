@@ -239,7 +239,7 @@
   "mcpServers": {
     "verifymcp": {
       "transport": "streamable-http",
-      "url": "https://api.verifymcp.dev/mcp",
+      "url": "https://verifymcp-82337603743.us-east1.run.app/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_VERIFYMCP_API_KEY"
       },
@@ -538,7 +538,7 @@
         primary_registry: reg,
         signed_receipts_required: rcpt,
         selected_plan: vol === "0.05" ? "$0.05/call (x402 / Stripe MCP)" : `$${vol}/mo B2B API + MCP`,
-        endpoint_preview: "https://api.verifymcp.dev/mcp"
+        endpoint_preview: "https://verifymcp-82337603743.us-east1.run.app/mcp"
       };
       const txt = JSON.stringify(brief, null, 2);
       document.getElementById("briefText").textContent = txt;

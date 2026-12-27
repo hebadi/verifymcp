@@ -21,7 +21,7 @@
   "mcpServers": {
     "verifymcp": {
       "transport": "streamable-http",
-      "url": "https://api.verifymcp.dev/mcp",
+      "url": "https://verifymcp-82337603743.us-east1.run.app/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_VERIFYMCP_API_KEY"
       },
