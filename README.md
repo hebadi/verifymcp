@@ -5,6 +5,7 @@
 > **Live Browser Playground:** https://hebadi.github.io/verifymcp/
 > **Live Streamable HTTP MCP Endpoint:** https://verifymcp-82337603743.us-east1.run.app/mcp
 > **Live Ed25519 Public JWKS:** https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json
+> **Glama Hosted Remote Connector:** https://glama.ai/mcp/connectors/app.run.us-east1.verifymcp-82337603743/verify-mcp
 > **Glama MCP Server Listing:** https://glama.ai/mcp/servers/hebadi/verifymcp (browse tools, check quality score, or test online with [Glama MCP Inspector](https://glama.ai/mcp/inspector))
 > **Audit Receipt v1.1 (Ed25519) Spec:** https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html
 
