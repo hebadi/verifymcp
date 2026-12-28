@@ -1,12 +1,14 @@
 # VerifyMCP v1.1 — Deterministic Compliance & Trade Verification MCP Server + Paid API
 
 [![VerifyMCP Glama MCP server](https://glama.ai/mcp/servers/hebadi/verifymcp/badges/score.svg)](https://glama.ai/mcp/servers/hebadi/verifymcp)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/hebadi/verifymcp)
 
 > **Live Browser Playground:** https://hebadi.github.io/verifymcp/
 > **Live Streamable HTTP MCP Endpoint:** https://verifymcp-82337603743.us-east1.run.app/mcp
 > **Live Ed25519 Public JWKS:** https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json
 > **Glama Hosted Remote Connector:** https://glama.ai/mcp/connectors/app.run.us-east1.verifymcp-82337603743/verify-mcp
 > **Glama MCP Server Listing:** https://glama.ai/mcp/servers/hebadi/verifymcp (browse tools, check quality score, or test online with [Glama MCP Inspector](https://glama.ai/mcp/inspector))
+> **mcpservers.org Listing:** https://mcpservers.org/servers/hebadi/verifymcp
 > **Audit Receipt v1.1 (Ed25519) Spec:** https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html
 
 **VerifyMCP** gives autonomous AI agents (Claude Desktop, Cursor, Windsurf, LangGraph, OpenAI Agents SDK) and B2B FinOps pipelines **zero-hallucination, deterministic regulatory lookups** wrapped in **third-party verifiable Ed25519 Audit Receipts (v1.1)** with public JWKS verification (`/.well-known/jwks.json`) and explicit provenance (`as_of_utc`, `list_version`, `match_threshold`, `verification_mode`) — written in **100% pure Python stdlib** (zero external runtime dependencies).
