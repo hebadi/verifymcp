@@ -1,0 +1,29 @@
+{
+  "name": "VerifyMCP",
+  "version": "1.1.0",
+  "description": "Zero-hallucination deterministic OFAC SDN sanctions, live EU VIES VAT (checkId/verifiedAt), GLEIF LEI (ISO 17442), GSA SAM.gov debarment, and USITC HTS stacked-tariff verification for AI agents with RFC 8032 Ed25519 signed Audit Receipts verifiable via JWKS.",
+  "homepage": "https://hebadi.github.io/verifymcp/",
+  "repository": "https://github.com/hebadi/verifymcp",
+  "license": "MIT",
+  "mcp": {
+    "transport": "streamable-http",
+    "endpoint": "https://verifymcp-82337603743.us-east1.run.app/mcp",
+    "auth": "none_for_sandbox_or_bearer_or_http_402_x402",
+    "jwks_url": "https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json",
+    "receipt_algorithm": "Ed25519",
+    "receipt_version": "1.1"
+  },
+  "tools": [
+    "verify_ofac_sanctions",
+    "verify_eu_vat",
+    "verify_gleif_lei",
+    "verify_sam_exclusion",
+    "verify_usitc_hts_duty"
+  ],
+  "pricing": {
+    "sandbox": "free",
+    "pay_per_call_usd": "0.03-0.05",
+    "builder_monthly_usd": 99,
+    "checkout_url": "https://buy.stripe.com/4gMaEX6NK41Zb8563R1eEo02"
+  }
+}

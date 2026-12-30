@@ -1,0 +1,25 @@
+# VerifyMCP — Zero-Hallucination Compliance & Trade Verification MCP Server
+
+> Deterministic OFAC SDN sanctions, live EU VIES VAT (`checkId`/`verifiedAt`), GLEIF LEI (ISO 17442), GSA SAM.gov debarment, and USITC HTS stacked-tariff verification for AI agents and FinOps pipelines — wrapped in offline-verifiable RFC 8032 Ed25519 Audit Receipts (v1.1) via JWKS. Zero external Python dependencies.
+
+## Live Endpoints & Discovery
+- **Streamable HTTP MCP Endpoint (No Auth Required for Sandbox):** https://verifymcp-82337603743.us-east1.run.app/mcp
+- **Ed25519 Public JWKS (RFC 8037 Offline Verification):** https://verifymcp-82337603743.us-east1.run.app/.well-known/jwks.json
+- **Interactive Browser Playground:** https://hebadi.github.io/verifymcp/
+- **Audit Receipt v1.1 Specification:** https://hebadi.github.io/verifymcp/deterministic-mcp-audit-receipts.html
+- **Open-Source MIT Repository:** https://github.com/hebadi/verifymcp
+- **Glama Hosted Remote Connector:** https://glama.ai/mcp/connectors/app.run.us-east1.verifymcp-82337603743/verify-mcp
+- **Glama MCP Server Listing:** https://glama.ai/mcp/servers/hebadi/verifymcp
+- **mcpservers.org Listing:** https://mcpservers.org/servers/hebadi/verifymcp
+
+## 5 Deterministic MCP Tools (`JSON-RPC 2.0`)
+1. `verify_ofac_sanctions`: Normalized alias screening against US Treasury OFAC SDN with explicit `list_version`, `as_of_utc`, and `match_threshold`.
+2. `verify_eu_vat`: Member State regex + statutory checksums (DE ISO 7064, BE/FR mod-97, IT Luhn) + live EU Commission VIES REST lookup returning `vies_registered`, `vies_check_id`, and `vies_verified_at_utc` (clean offline fallback).
+3. `verify_gleif_lei`: ISO 17442 Mod-97-10 checksum + live official GLEIF API lookup (`legal_name`, `entity_status`, `registration_status`, `jurisdiction`, `managing_lou`).
+4. `verify_sam_exclusion`: US GSA SAM.gov contractor UEI and legal-name federal debarment check.
+5. `verify_usitc_hts_duty`: Late-2026 USITC HTS Rev 24 stacked US import duty calculator (Base MFN + Sec 301 CN + Sec 301 Forced Labor with Sec 232 mutual exclusion + Sec 232 + clamped MPF `$34.58–$670.86` + Ocean HMF `0.125%`).
+
+## Why AI Agents Use VerifyMCP
+- Eliminates LLM hallucinations on regulatory IDs, sanctions aliases, and tariff stacking rules.
+- Every response includes an asymmetric **Ed25519 Audit Receipt (v1.1)** hashing canonical inputs, canonical outputs, `list_version`, `as_of_utc`, and `match_threshold` — verifiable offline by any SOC 2 auditor with zero shared secrets.
+- Dual monetization: free sandbox / MIT local `stdio` (`pip install git+https://github.com/hebadi/verifymcp.git`), `$0.03–$0.05/call` HTTP 402 (`x402` / Stripe MCP SPT), or `$99/mo` Builder API plan (https://buy.stripe.com/4gMaEX6NK41Zb8563R1eEo02).
