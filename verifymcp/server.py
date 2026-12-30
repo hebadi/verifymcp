@@ -241,6 +241,15 @@ class VerifyMcpHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
+        if path in ("/mcp/.well-known/glama.json", "/.well-known/glama.json"):
+            self._send_json(
+                200,
+                {
+                    "$schema": "https://glama.ai/mcp/schemas/connector.json",
+                    "claim": os.environ.get("VERIFYMCP_GLAMA_CLAIM", "glama_claim__jcycpZQ5boacvt4sqkg8APcT4_TTNVG"),
+                },
+            )
+            return
         if path == "/.well-known/jwks.json":
             self._send_json(200, get_jwks())
             return
